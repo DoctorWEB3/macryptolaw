@@ -2,7 +2,7 @@
 export const BRAND = {
   name: "Seu Escritório",
   // Formato internacional, somente dígitos: 55 + DDD + número. Ex.: 5521999998888
-  whatsappNumber: "5500000000000",
+  whatsappNumber: "5521979033952",
   whatsappMessage: "Olá! Gostaria de conversar sobre planejamento patrimonial.",
   // Caminho da imagem do banner (ex.: "/banner.jpg") quando estiver pronta. Vazio = área reservada.
   bannerImage: "",
