@@ -745,9 +745,20 @@
       $("#year").textContent = new Date().getFullYear();
     }
 
+
+    // Celular: wa.me abre o app direto na conversa.
+    // Computador: WhatsApp Web direto na conversa (wa.me pararia numa página intermediária).
+    function whatsappLink(number, text) {
+      const mobile = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
+      const msg = encodeURIComponent(text);
+      return mobile
+        ? `https://wa.me/${number}?text=${msg}`
+        : `https://web.whatsapp.com/send?phone=${number}&text=${msg}`;
+    }
+
     function renderWhatsapp() {
       const { number, message } = SITE.whatsapp;
-      $("#wa-float").href = `https://wa.me/${number}?text=${encodeURIComponent(message)}`;
+      $("#wa-float").href = whatsappLink(number, message);
     }
 
     /* ============================================================
@@ -883,11 +894,17 @@
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify(data)
           });
-          if (!res.ok) throw new Error(res.statusText);
+          if (!res.ok) {
+            const info = await res.json().catch(() => ({}));
+            throw new Error(`HTTP ${res.status} ${JSON.stringify(info.channels || info.error || "")}`);
+          }
           form.reset();
           status.textContent = "Recebemos sua mensagem. Um especialista entrará em contato em breve.";
-        } catch {
-          status.textContent = `Não foi possível enviar agora. Tente novamente ou escreva para ${SITE.contact.email}.`;
+        } catch (err) {
+          console.error("[contato]", err);
+          status.innerHTML = `Não foi possível enviar agora. Fale conosco pelo
+            <a href="${$("#wa-float").href}" target="_blank" rel="noopener noreferrer">WhatsApp</a>
+            ou escreva para <a href="mailto:${SITE.contact.email}">${SITE.contact.email}</a>.`;
         } finally {
           submit.disabled = false;
         }
